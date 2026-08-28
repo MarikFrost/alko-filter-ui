@@ -303,25 +303,54 @@
       });
 
       // 5. Відправка результату
-      function submitData() {
-        const payload = {
-          shop: selectedShop,
-          categories: selectedCats,
-          min_discount: parseInt(discountInput.value, 10),
-          mode: selectedMode,
-        };
+      async function submitData() {
+  const submitBtn = document.getElementById("submit-btn");
+  submitBtn.disabled = true;
+  submitBtn.innerText = "⏳ Підбираємо знижки...";
 
-        if (tg && tg.sendData) {
-          try {
-            tg.sendData(JSON.stringify(payload));
-            tg.close();
-          } catch (err) {
-            alert("Помилка відправки в Telegram: " + err.message);
-          }
-        } else {
-          alert("Дані фільтра:\n" + JSON.stringify(payload, null, 2));
-        }
+  const payload = {
+    initData: tg?.initData || "",
+    shop: selectedShop,
+    categories: selectedCats,
+    min_discount: parseInt(discountInput.value, 10),
+    mode: selectedMode,
+  };
+
+  try {
+    // 1. Відправляємо на наш API (працює і для каналу, і для прямих посилань)
+    const response = await fetch("/api/filter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      alert("Помилка: " + (err.detail || "Не вдалося отримати дані"));
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Показати знижки 🚀";
+      return;
+    }
+
+    // 2. Якщо запущено через звичайну клавіатуру чату — дублюємо через sendData
+    if (tg && tg.initDataUnsafe?.query_id) {
+      try {
+        tg.sendData(JSON.stringify(payload));
+      } catch (e) {
+        console.log("sendData пропущено (відкрито як окремий app)");
       }
+    }
+
+    // 3. Закриваємо вікно після успішного підбору
+    if (tg) {
+      tg.close();
+    }
+  } catch (err) {
+    alert("Помилка з'єднання: " + err.message);
+    submitBtn.disabled = false;
+    submitBtn.innerText = "Показати знижки 🚀";
+  }
+}
 
       document
         .getElementById("submit-btn")
