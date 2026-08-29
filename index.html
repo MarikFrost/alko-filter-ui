@@ -265,7 +265,21 @@
           filtered.sort((a, b) => b.discount_percent - a.discount_percent);
 
           filtered.forEach((deal, index) => {
-            const shopName = deal.id.startsWith("ROZ") ? "Rozetka" : (deal.id.startsWith("ATB") ? "АТБ" : "Магазин");
+            let shopName = "Магазин";
+            if (deal.url) {
+              const urlLower = deal.url.toLowerCase();
+              if (urlLower.includes("rozetka")) shopName = "Rozetka";
+              else if (urlLower.includes("atbmarket") || urlLower.includes("atb.ua")) shopName = "АТБ";
+              else if (urlLower.includes("silpo")) shopName = "Сільпо";
+              else if (urlLower.includes("maudau")) shopName = "MAUDAU";
+              else if (urlLower.includes("novus")) shopName = "Novus";
+              else if (urlLower.includes("auchan")) shopName = "Ашан";
+            }
+            // Запасна перевірка по ID, якщо посилання немає
+            if (shopName === "Магазин" && deal.id) {
+              if (String(deal.id).startsWith("ROZ")) shopName = "Rozetka";
+              else if (String(deal.id).startsWith("ATB")) shopName = "АТБ";
+            }
             const imgHtml = deal.image_url ? `<img src="${deal.image_url}" class="w-24 h-24 object-contain rounded-xl bg-white p-2">` : `<div class="w-24 h-24 bg-slate-700 flex items-center justify-center rounded-xl text-2xl">📸</div>`;
             
             const card = document.createElement("div");
