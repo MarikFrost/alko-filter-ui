@@ -152,8 +152,8 @@
           // Фільтр знижки
           if (deal.discount_percent < minDisc) return false;
           // Фільтр магазину
-          if (selectedShop === "Rozetka" && !deal.id.startsWith("ROZ")) return false;
-          if (selectedShop === "ATB" && !deal.id.startsWith("ATB")) return false;
+          if (selectedShop === "Rozetka" && !deal.id.startsWith("rozetka")) return false;
+          if (selectedShop === "ATB" && !deal.id.startsWith("atb")) return false;
           // Фільтр категорій
           if (!selectedCats.includes("all")) {
             const titleLow = deal.title.toLowerCase();
