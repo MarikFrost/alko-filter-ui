@@ -2,10 +2,7 @@
 <html lang="uk">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, user-scalable=no"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>Фільтр знижок</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -13,212 +10,95 @@
       body {
         background-color: var(--tg-theme-bg-color, #17212b);
         color: var(--tg-theme-text-color, #f5f5f5);
-        font-family:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-          Arial, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       }
       .chip-active {
         background-color: var(--tg-theme-button-color, #2481cc) !important;
         color: var(--tg-theme-button-text-color, #ffffff) !important;
         border-color: transparent !important;
       }
+      /* Анімація появи карток */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .deal-card {
+        animation: fadeIn 0.3s ease-out forwards;
+      }
     </style>
   </head>
-  <body class="p-4 pb-24 text-sm select-none">
-    <div class="mb-4 text-center">
-      <h1 class="text-lg font-bold">🎯 Персональний фільтр</h1>
-      <p class="text-xs text-slate-400 mt-1">
-        Оберіть товари, які вас цікавлять
-      </p>
-    </div>
+  <body class="select-none">
+    
+    <!-- ЕКРАН 1: Фільтри -->
+    <div id="filter-screen" class="p-4 pb-24 text-sm">
+      <div class="mb-4 text-center">
+        <h1 class="text-lg font-bold">🎯 Персональний фільтр</h1>
+        <p class="text-xs text-slate-400 mt-1">Оберіть товари, які вас цікавлять</p>
+      </div>
 
-    <!-- 1. Магазини -->
-    <div class="mb-4">
-      <label
-        class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2"
-        >🏪 Магазини</label
-      >
-      <div class="grid grid-cols-3 gap-2">
-        <button
-          type="button"
-          data-shop="all"
-          class="shop-btn chip-active p-2 rounded-xl border border-slate-700 font-medium text-xs text-center transition"
-        >
-          Всі
-        </button>
-        <button
-          type="button"
-          data-shop="Rozetka"
-          class="shop-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 font-medium text-xs text-center transition"
-        >
-          Rozetka
-        </button>
-        <button
-          type="button"
-          data-shop="ATB"
-          class="shop-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 font-medium text-xs text-center transition"
-        >
-          АТБ
+      <!-- 1. Магазини -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">🏪 Магазини</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-shop="all" class="shop-btn chip-active p-2 rounded-xl border border-slate-700 font-medium text-xs text-center transition">Всі</button>
+          <button type="button" data-shop="Rozetka" class="shop-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 font-medium text-xs text-center transition">Rozetka</button>
+          <button type="button" data-shop="ATB" class="shop-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 font-medium text-xs text-center transition">АТБ</button>
+        </div>
+      </div>
+
+      <!-- 2. Категорії -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">🍷 Категорії алкоголю (можна кілька)</label>
+        <div class="grid grid-cols-2 gap-2" id="categories-grid">
+          <button type="button" data-cat="all" class="cat-btn chip-active col-span-2 p-2 rounded-xl border border-slate-700 text-xs text-left transition">✨ Все підряд</button>
+          <button type="button" data-cat="whiskey" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🥃 Віскі / Бурбон</button>
+          <button type="button" data-cat="wine" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🍷 Вино та Ігристе</button>
+          <button type="button" data-cat="vodka" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🍸 Горілка</button>
+          <button type="button" data-cat="rum" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🏴‍☠️ Ром</button>
+          <button type="button" data-cat="brandy" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🍇 Коньяк / Бренді</button>
+          <button type="button" data-cat="gin" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🌿 Джин</button>
+          <button type="button" data-cat="beer" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🍺 Пиво та Сидр</button>
+          <button type="button" data-cat="liqueur" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🍹 Лікери / Апероль</button>
+          <button type="button" data-cat="tequila" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🌵 Текіла / Мескаль</button>
+          <button type="button" data-cat="vermouth" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🍸 Вермут / Мартіні</button>
+          <button type="button" data-cat="tincture" class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🌿 Настоянки / Бальзами</button>
+          <button type="button" data-cat="low_alcohol" class="cat-btn col-span-2 bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition">🥤 Слабоалкогольні (Garage, Revo)</button>
+        </div>
+      </div>
+
+      <!-- 3. Знижка -->
+      <div class="mb-4">
+        <div class="flex justify-between items-center mb-1">
+          <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">🔥 Знижка</label>
+          <span id="discount-val" class="font-bold text-amber-400 text-xs">від 20%</span>
+        </div>
+        <input type="range" id="min-discount" min="10" max="60" step="5" value="20" class="w-full accent-blue-500 cursor-pointer" />
+      </div>
+
+      <!-- 4. Режим -->
+      <div class="mb-5">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">⏱ Режим</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-mode="once" class="mode-btn chip-active p-2 rounded-xl border border-slate-700 font-medium text-xs text-center transition">👁 Переглянути зараз</button>
+          <button type="button" data-mode="subscribe" class="mode-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 font-medium text-xs text-center transition">🔔 Стежити постійно</button>
+        </div>
+      </div>
+
+      <!-- Кнопка -->
+      <div class="fixed bottom-0 left-0 right-0 p-3 bg-slate-900/95 border-t border-slate-800">
+        <button id="submit-btn" class="w-full bg-blue-600 active:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition disabled:bg-slate-700">
+          ⏳ Завантаження бази...
         </button>
       </div>
     </div>
 
-    <!-- 2. Категорії -->
-    <div class="mb-4">
-      <label
-        class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2"
-        >🍷 Категорії алкоголю (можна кілька)</label
-      >
-      <div class="grid grid-cols-2 gap-2" id="categories-grid">
-        <button
-          type="button"
-          data-cat="all"
-          class="cat-btn chip-active col-span-2 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          ✨ Все підряд
-        </button>
-        <button
-          type="button"
-          data-cat="whiskey"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🥃 Віскі / Бурбон
-        </button>
-        <button
-          type="button"
-          data-cat="wine"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🍷 Вино та Ігристе
-        </button>
-        <button
-          type="button"
-          data-cat="vodka"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🍸 Горілка
-        </button>
-        <button
-          type="button"
-          data-cat="rum"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🏴‍☠️ Ром
-        </button>
-        <button
-          type="button"
-          data-cat="brandy"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🍇 Коньяк / Бренді
-        </button>
-        <button
-          type="button"
-          data-cat="gin"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🌿 Джин
-        </button>
-        <button
-          type="button"
-          data-cat="beer"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🍺 Пиво та Сидр
-        </button>
-        <button
-          type="button"
-          data-cat="liqueur"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🍹 Лікери / Апероль
-        </button>
-        <button
-          type="button"
-          data-cat="tequila"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🌵 Текіла / Мескаль
-        </button>
-        <button
-          type="button"
-          data-cat="vermouth"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🍸 Вермут / Мартіні
-        </button>
-        <button
-          type="button"
-          data-cat="tincture"
-          class="cat-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🌿 Настоянки / Бальзами
-        </button>
-        <button
-          type="button"
-          data-cat="low_alcohol"
-          class="cat-btn col-span-2 bg-slate-800/80 p-2 rounded-xl border border-slate-700 text-xs text-left transition"
-        >
-          🥤 Слабоалкогольні (Garage, Revo)
-        </button>
+    <!-- ЕКРАН 2: Результати (генеруються локально) -->
+    <div id="results-screen" class="hidden p-4 pb-6 text-sm">
+      <div class="flex items-center justify-between mb-4 sticky top-0 bg-slate-900/90 py-2 backdrop-blur-sm z-10">
+        <button id="back-btn" class="bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 transition active:bg-slate-700">🔙 До фільтрів</button>
+        <span id="results-count" class="text-xs font-bold text-amber-400 bg-amber-400/10 px-3 py-1.5 rounded-lg border border-amber-400/20">0 товарів</span>
       </div>
-    </div>
-
-    <!-- 3. Знижка -->
-    <div class="mb-4">
-      <div class="flex justify-between items-center mb-1">
-        <label class="text-xs font-bold text-slate-400 uppercase tracking-wider"
-          >🔥 Знижка</label
-        >
-        <span id="discount-val" class="font-bold text-amber-400 text-xs"
-          >від 20%</span
-        >
-      </div>
-      <input
-        type="range"
-        id="min-discount"
-        min="10"
-        max="60"
-        step="5"
-        value="20"
-        class="w-full accent-blue-500 cursor-pointer"
-      />
-    </div>
-
-    <!-- 4. Режим -->
-    <div class="mb-5">
-      <label
-        class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2"
-        >⏱ Режим</label
-      >
-      <div class="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          data-mode="once"
-          class="mode-btn chip-active p-2 rounded-xl border border-slate-700 font-medium text-xs text-center transition"
-        >
-          📩 Надіслати 1 раз
-        </button>
-        <button
-          type="button"
-          data-mode="subscribe"
-          class="mode-btn bg-slate-800/80 p-2 rounded-xl border border-slate-700 font-medium text-xs text-center transition"
-        >
-          🔔 Стежити постійно
-        </button>
-      </div>
-    </div>
-
-    <!-- Кнопка -->
-    <div
-      class="fixed bottom-0 left-0 right-0 p-3 bg-slate-900/95 border-t border-slate-800"
-    >
-      <button
-        id="submit-btn"
-        class="w-full bg-blue-600 active:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition"
-      >
-        Показати знижки 🚀
-      </button>
+      <div id="deals-list" class="flex flex-col gap-3"></div>
     </div>
 
     <script>
@@ -228,133 +108,208 @@
         tg.expand();
       }
 
+      // 1. КОНФІГУРАЦІЯ
+      const GIST_URL = "https://gist.githubusercontent.com/MarikFrost/6f5a3f7508b6529a5c7b469cdda5a96f/raw/deals.json";
+      let allDeals = [];
       let selectedShop = "all";
       let selectedCats = ["all"];
       let selectedMode = "once";
 
-      // 1. Обробка вибору магазину
+      // Словник для пошуку за назвою на фронтенді
+      const CATEGORY_KEYWORDS = {
+        whiskey: ["віскі", "бурбон", "whiskey", "bourbon", "джек", "jack", "jameson"],
+        wine: ["вино", "ігристе", "шампанське", "wine", "просекко", "prosecco", "cava"],
+        vodka: ["горілка", "vodka", "absolut", "finlandia", "nemiroff", "хлібний"],
+        rum: ["ром", "rum", "bacardi", "morgan", "oakheart", "havana", "капітан"],
+        brandy: ["коньяк", "бренді", "brandy", "cognac", "арарат", "закарпатський", "shabo", "хеннессі"],
+        gin: ["джин", "gin", "beefeater", "gordon", "bombay", "tanqueray"],
+        beer: ["пиво", "сидр", "beer", "cider", "світле", "темне", "нефільтроване", "hike", "оболонь"],
+        liqueur: ["лікер", "апероль", "liqueur", "aperol", "baileys", "jagermeister", "cointreau"],
+        tequila: ["текіла", "мескаль", "tequila", "mezcal", "olmeca", "jose cuervo", "espolon"],
+        vermouth: ["вермут", "мартіні", "vermouth", "martini", "cinzano", "marengo"],
+        tincture: ["настоянка", "бальзам", "becherovka", "campari", "зубрівка", "ризький"],
+        low_alcohol: ["слабоалкогольний", "напій", "garage", "revo", "shake"]
+      };
+
+      // 2. ЗАВАНТАЖЕННЯ БАЗИ ТА ФІЛЬТРАЦІЯ
+      async function loadDeals() {
+        try {
+          const res = await fetch(GIST_URL + "?t=" + new Date().getTime());
+          allDeals = await res.json();
+          updateButtonText();
+        } catch (err) {
+          console.error("Помилка:", err);
+          document.getElementById("submit-btn").innerText = "⚠️ Помилка мережі. Спробуйте пізніше.";
+        }
+      }
+      loadDeals(); // Запускаємо одразу при відкритті
+
+      function getFilteredDeals() {
+        if (!allDeals.length) return [];
+        const minDisc = parseInt(document.getElementById("min-discount").value, 10);
+
+        return allDeals.filter(deal => {
+          // Фільтр знижки
+          if (deal.discount_percent < minDisc) return false;
+          // Фільтр магазину
+          if (selectedShop === "Rozetka" && !deal.id.startsWith("ROZ")) return false;
+          if (selectedShop === "ATB" && !deal.id.startsWith("ATB")) return false;
+          // Фільтр категорій
+          if (!selectedCats.includes("all")) {
+            const titleLow = deal.title.toLowerCase();
+            const matched = selectedCats.some(cat => {
+              const kws = CATEGORY_KEYWORDS[cat] || [];
+              return kws.some(kw => titleLow.includes(kw));
+            });
+            if (!matched) return false;
+          }
+          return true;
+        });
+      }
+
+      function updateButtonText() {
+        const btn = document.getElementById("submit-btn");
+        if (!allDeals.length) return;
+        const count = getFilteredDeals().length;
+        btn.disabled = false;
+        if (selectedMode === "once") {
+          btn.innerText = `Відкрити ${count} акцій 🚀`;
+        } else {
+          btn.innerText = `Підписатись на фільтр 🔔`;
+        }
+      }
+
+      // 3. ІНТЕРФЕЙСНІ ОБРОБНИКИ
+      // Магазини
       document.querySelectorAll(".shop-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll(".shop-btn").forEach((b) => {
-            b.classList.remove("chip-active");
-            b.classList.add("bg-slate-800/80");
-          });
-          btn.classList.add("chip-active");
-          btn.classList.remove("bg-slate-800/80");
+          document.querySelectorAll(".shop-btn").forEach(b => { b.classList.remove("chip-active"); b.classList.add("bg-slate-800/80"); });
+          btn.classList.add("chip-active"); btn.classList.remove("bg-slate-800/80");
           selectedShop = btn.dataset.shop;
+          updateButtonText();
         });
       });
 
-      // 2. Обробка вибору категорій
+      // Категорії
       document.querySelectorAll(".cat-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const cat = btn.dataset.cat;
           if (cat === "all") {
             selectedCats = ["all"];
-            document.querySelectorAll(".cat-btn").forEach((b) => {
-              b.classList.remove("chip-active");
-              b.classList.add("bg-slate-800/80");
-            });
-            btn.classList.add("chip-active");
-            btn.classList.remove("bg-slate-800/80");
+            document.querySelectorAll(".cat-btn").forEach(b => { b.classList.remove("chip-active"); b.classList.add("bg-slate-800/80"); });
+            btn.classList.add("chip-active"); btn.classList.remove("bg-slate-800/80");
           } else {
             const allBtn = document.querySelector('.cat-btn[data-cat="all"]');
-            allBtn.classList.remove("chip-active");
-            allBtn.classList.add("bg-slate-800/80");
-
-            selectedCats = selectedCats.filter((c) => c !== "all");
+            allBtn.classList.remove("chip-active"); allBtn.classList.add("bg-slate-800/80");
+            selectedCats = selectedCats.filter(c => c !== "all");
 
             if (selectedCats.includes(cat)) {
-              selectedCats = selectedCats.filter((c) => c !== cat);
-              btn.classList.remove("chip-active");
-              btn.classList.add("bg-slate-800/80");
+              selectedCats = selectedCats.filter(c => c !== cat);
+              btn.classList.remove("chip-active"); btn.classList.add("bg-slate-800/80");
               if (selectedCats.length === 0) {
                 selectedCats = ["all"];
-                allBtn.classList.add("chip-active");
-                allBtn.classList.remove("bg-slate-800/80");
+                allBtn.classList.add("chip-active"); allBtn.classList.remove("bg-slate-800/80");
               }
             } else {
               selectedCats.push(cat);
-              btn.classList.add("chip-active");
-              btn.classList.remove("bg-slate-800/80");
+              btn.classList.add("chip-active"); btn.classList.remove("bg-slate-800/80");
             }
           }
+          updateButtonText();
         });
       });
 
-      // 3. Обробка повзунка знижки
+      // Знижка
       const discountInput = document.getElementById("min-discount");
-      const discountVal = document.getElementById("discount-val");
       discountInput.addEventListener("input", (e) => {
-        discountVal.innerText = `від ${e.target.value}%`;
+        document.getElementById("discount-val").innerText = `від ${e.target.value}%`;
+        updateButtonText();
       });
 
-      // 4. Обробка режиму
+      // Режим
       document.querySelectorAll(".mode-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll(".mode-btn").forEach((b) => {
-            b.classList.remove("chip-active");
-            b.classList.add("bg-slate-800/80");
-          });
-          btn.classList.add("chip-active");
-          btn.classList.remove("bg-slate-800/80");
+          document.querySelectorAll(".mode-btn").forEach(b => { b.classList.remove("chip-active"); b.classList.add("bg-slate-800/80"); });
+          btn.classList.add("chip-active"); btn.classList.remove("bg-slate-800/80");
           selectedMode = btn.dataset.mode;
+          updateButtonText();
         });
       });
 
-      // 5. Відправка результату
-      async function submitData() {
-  const submitBtn = document.getElementById("submit-btn");
-  submitBtn.disabled = true;
-  submitBtn.innerText = "⏳ Підбираємо знижки...";
+      document.getElementById("back-btn").addEventListener("click", () => {
+        document.getElementById("results-screen").classList.add("hidden");
+        document.getElementById("filter-screen").classList.remove("hidden");
+        window.scrollTo(0, 0);
+      });
 
-  const payload = {
-    initData: tg?.initData || "",
-    shop: selectedShop,
-    categories: selectedCats,
-    min_discount: parseInt(discountInput.value, 10),
-    mode: selectedMode,
-  };
+      // 4. ЛОГІКА ВІДПРАВКИ/ВІДМАЛЬОВКИ
+      document.getElementById("submit-btn").addEventListener("click", () => {
+        const filtered = getFilteredDeals();
 
-  try {
-    // 1. Відправляємо на наш API (працює і для каналу, і для прямих посилань)
-    const response = await fetch("/api/filter", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+        if (selectedMode === "once") {
+          // Відмальовуємо локально
+          document.getElementById("filter-screen").classList.add("hidden");
+          document.getElementById("results-screen").classList.remove("hidden");
+          document.getElementById("results-count").innerText = `${filtered.length} товарів`;
+          window.scrollTo(0, 0);
 
-    if (!response.ok) {
-      const err = await response.json();
-      alert("Помилка: " + (err.detail || "Не вдалося отримати дані"));
-      submitBtn.disabled = false;
-      submitBtn.innerText = "Показати знижки 🚀";
-      return;
-    }
+          const list = document.getElementById("deals-list");
+          list.innerHTML = "";
+          
+          if (filtered.length === 0) {
+            list.innerHTML = '<div class="text-center text-slate-500 mt-12 py-10 bg-slate-800/50 rounded-2xl border border-slate-700/50">За цими параметрами нічого не знайдено 😔</div>';
+            return;
+          }
 
-    // 2. Якщо запущено через звичайну клавіатуру чату — дублюємо через sendData
-    if (tg && tg.initDataUnsafe?.query_id) {
-      try {
-        tg.sendData(JSON.stringify(payload));
-      } catch (e) {
-        console.log("sendData пропущено (відкрито як окремий app)");
-      }
-    }
+          // Сортуємо від найбільшої знижки
+          filtered.sort((a, b) => b.discount_percent - a.discount_percent);
 
-    // 3. Закриваємо вікно після успішного підбору
-    if (tg) {
-      tg.close();
-    }
-  } catch (err) {
-    alert("Помилка з'єднання: " + err.message);
-    submitBtn.disabled = false;
-    submitBtn.innerText = "Показати знижки 🚀";
-  }
-}
-
-      document
-        .getElementById("submit-btn")
-        .addEventListener("click", submitData);
+          filtered.forEach((deal, index) => {
+            const shopName = deal.id.startsWith("ROZ") ? "Rozetka" : (deal.id.startsWith("ATB") ? "АТБ" : "Магазин");
+            const imgHtml = deal.image_url ? `<img src="${deal.image_url}" class="w-24 h-24 object-contain rounded-xl bg-white p-2">` : `<div class="w-24 h-24 bg-slate-700 flex items-center justify-center rounded-xl text-2xl">📸</div>`;
+            
+            const card = document.createElement("div");
+            // Додаємо затримку анімації для ефекту появи
+            card.style.animationDelay = `${index * 0.03}s`;
+            card.className = "deal-card bg-slate-800 rounded-2xl p-3 flex gap-4 border border-slate-700 shadow-lg cursor-pointer active:scale-[0.98] transition-transform";
+            card.innerHTML = `
+                ${imgHtml}
+                <div class="flex-1 flex flex-col justify-between py-1 border-l border-slate-700/50 pl-4">
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1">🏪 ${shopName}</div>
+                        <div class="font-medium text-sm leading-tight text-white mb-2 line-clamp-2">${deal.title}</div>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <div>
+                            <div class="line-through text-slate-500 text-[11px] font-medium">${deal.old_price} ₴</div>
+                            <div class="text-xl font-black text-white leading-none tracking-tight">${deal.price} ₴</div>
+                        </div>
+                        <span class="bg-red-500 text-white text-xs px-2.5 py-1 rounded-lg font-bold shadow-md shadow-red-500/20">-${deal.discount_percent}%</span>
+                    </div>
+                </div>
+            `;
+            card.addEventListener('click', () => {
+              if (tg && tg.openLink && deal.url) tg.openLink(deal.url);
+              else if (deal.url) window.open(deal.url, '_blank');
+            });
+            list.appendChild(card);
+          });
+        } else {
+          // Режим Підписки - відправляємо боту через sendData
+          if (tg && tg.sendData) {
+            tg.sendData(JSON.stringify({
+              initData: tg.initData || "",
+              shop: selectedShop,
+              categories: selectedCats,
+              min_discount: parseInt(discountInput.value, 10),
+              mode: selectedMode
+            }));
+            tg.close();
+          } else {
+            alert("Функція підписки доступна лише при відкритті меню з клавіатури бота.");
+          }
+        }
+      });
     </script>
   </body>
 </html>
