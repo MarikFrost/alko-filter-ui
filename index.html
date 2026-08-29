@@ -310,17 +310,15 @@
           });
         } else {
           // Режим Підписки - відправляємо боту через sendData
-          if (tg && tg.sendData) {
-            tg.sendData(JSON.stringify({
-              initData: tg.initData || "",
-              shop: selectedShop,
-              categories: selectedCats,
-              min_discount: parseInt(discountInput.value, 10),
-              mode: selectedMode
-            }));
-            tg.close();
+          // Режим Підписки - перенаправлення на бота через deep-link
+          const payload = `sub_${selectedShop}_${selectedCats.join("+")}_${parseInt(discountInput.value, 10)}`;
+          const botUrl = `https://t.me/alko_hunter_bot?start=${payload}`;
+
+          if (tg && tg.openTelegramLink) {
+              tg.openTelegramLink(botUrl);
+              tg.close();
           } else {
-            alert("Функція підписки доступна лише при відкритті меню з клавіатури бота.");
+              window.open(botUrl, '_blank');
           }
         }
       });
