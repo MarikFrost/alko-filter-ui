@@ -70,7 +70,7 @@
       <div class="mb-4">
         <div class="flex justify-between items-center mb-1">
           <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">🔥 Знижка</label>
-          <span id="discount-val" class="font-bold text-amber-400 text-xs">від 20%</span>
+          <span id="discount-val" class="font-bold text-amber-400 text-xs">від 30%</span>
         </div>
         <input type="range" id="min-discount" min="30" max="60" step="5" value="30" class="w-full accent-blue-500 cursor-pointer" />
       </div>
@@ -142,7 +142,7 @@
           document.getElementById("submit-btn").innerText = "⚠️ Помилка мережі. Спробуйте пізніше.";
         }
       }
-      loadDeals(); // Запускаємо одразу при відкритті
+      loadDeals();
 
       function getFilteredDeals() {
         if (!allDeals.length) return [];
@@ -261,7 +261,6 @@
             return;
           }
 
-          // Сортуємо від найбільшої знижки
           filtered.sort((a, b) => b.discount_percent - a.discount_percent);
 
           filtered.forEach((deal, index) => {
@@ -275,15 +274,16 @@
               else if (urlLower.includes("novus")) shopName = "Novus";
               else if (urlLower.includes("auchan")) shopName = "Ашан";
             }
-            // Запасна перевірка по ID, якщо посилання немає
+            
+            // Запасна перевірка за префіксом ID із бази
             if (shopName === "Магазин" && deal.id) {
-              if (String(deal.id).startsWith("ROZ")) shopName = "Rozetka";
-              else if (String(deal.id).startsWith("ATB")) shopName = "АТБ";
+              if (String(deal.id).startsWith("rozetka")) shopName = "Rozetka";
+              else if (String(deal.id).startsWith("atb")) shopName = "АТБ";
             }
+
             const imgHtml = deal.image_url ? `<img src="${deal.image_url}" class="w-24 h-24 object-contain rounded-xl bg-white p-2">` : `<div class="w-24 h-24 bg-slate-700 flex items-center justify-center rounded-xl text-2xl">📸</div>`;
             
             const card = document.createElement("div");
-            // Додаємо затримку анімації для ефекту появи
             card.style.animationDelay = `${index * 0.03}s`;
             card.className = "deal-card bg-slate-800 rounded-2xl p-3 flex gap-4 border border-slate-700 shadow-lg cursor-pointer active:scale-[0.98] transition-transform";
             card.innerHTML = `
@@ -309,7 +309,6 @@
             list.appendChild(card);
           });
         } else {
-          // Режим Підписки - відправляємо боту через sendData
           // Режим Підписки - перенаправлення на бота через deep-link
           const payload = `sub_${selectedShop}_${selectedCats.join("+")}_${parseInt(discountInput.value, 10)}`;
           const botUrl = `https://t.me/alko_hunter_bot?start=${payload}`;
