@@ -17,7 +17,6 @@
         color: var(--tg-theme-button-text-color, #ffffff) !important;
         border-color: transparent !important;
       }
-      /* Анімація появи карток */
       @keyframes fadeIn {
         from { opacity: 0; transform: translateY(10px); }
         to { opacity: 1; transform: translateY(0); }
@@ -27,7 +26,6 @@
       }
     </style>
   </head>
-  <!-- overflow-x-hidden забороняє додатку прокручуватися вправо-вліво, якщо щось вилізе -->
   <body class="select-none overflow-x-hidden">
     
     <!-- ЕКРАН 1: Фільтри -->
@@ -36,6 +34,7 @@
         <h1 class="text-lg font-bold">🎯 Персональний фільтр</h1>
         <p class="text-xs text-slate-400 mt-1">Оберіть товари, які вас цікавлять</p>
       </div>
+
       <!-- 1. Магазини -->
       <div class="mb-4">
         <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">🏪 Магазини</label>
@@ -95,9 +94,14 @@
 
     <!-- ЕКРАН 2: Результати (генеруються локально) -->
     <div id="results-screen" class="hidden p-4 pb-6 text-sm w-full max-w-full box-border">
-      <div class="flex items-center justify-between mb-4 sticky top-0 bg-slate-900/90 py-2 backdrop-blur-sm z-10">
-        <button id="back-btn" class="bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 transition active:bg-slate-700">🔙 До фільтрів</button>
-        <span id="results-count" class="text-xs font-bold text-amber-400 bg-amber-400/10 px-3 py-1.5 rounded-lg border border-amber-400/20">0 товарів</span>
+      <!-- Верхня панель з кнопкою назад, рядком пошуку та лічильником -->
+      <div class="flex items-center justify-between mb-4 sticky top-0 bg-slate-900/90 py-2 backdrop-blur-sm z-10 gap-2">
+        <button id="back-btn" class="bg-slate-800 text-white px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 transition active:bg-slate-700 shrink-0">🔙 Назад</button>
+        
+        <!-- НОВЕ ПОЛЕ ПОШУКУ ПО ЗНАЙДЕНИХ ТОВАРАХ -->
+        <input type="text" id="search-input" placeholder="🔍 Пошук по назві..." class="w-full bg-slate-800 text-white px-3 py-2 rounded-xl text-xs border border-slate-700 outline-none focus:border-blue-500 transition" />
+        
+        <span id="results-count" class="text-xs font-bold text-amber-400 bg-amber-400/10 px-3 py-2 rounded-lg border border-amber-400/20 shrink-0">0</span>
       </div>
       <div id="deals-list" class="flex flex-col gap-3"></div>
     </div>
@@ -109,7 +113,6 @@
         tg.expand();
       }
 
-      // 1. КОНФІГУРАЦІЯ
       const GIST_URL = "https://gist.githubusercontent.com/MarikFrost/6f5a3f7508b6529a5c7b469cdda5a96f/raw/deals.json";
       let allDeals = [];
       let selectedShop = "all";
@@ -131,7 +134,6 @@
         low_alcohol: ["слабоалкогольний", "напій", "garage", "revo", "shake"]
       };
 
-      // 2. ЗАВАНТАЖЕННЯ БАЗИ ТА ФІЛЬТРАЦІЯ
       async function loadDeals() {
         try {
           const res = await fetch(GIST_URL + "?t=" + new Date().getTime());
@@ -178,7 +180,7 @@
         }
       }
 
-      // 3. ІНТЕРФЕЙСНІ ОБРОБНИКИ
+      // Інтерфейсні обробники магазинів і категорій
       document.querySelectorAll(".shop-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".shop-btn").forEach(b => { b.classList.remove("chip-active"); b.classList.add("bg-slate-800/80"); });
@@ -237,74 +239,82 @@
         window.scrollTo(0, 0);
       });
 
-      // 4. ЛОГІКА ВІДПРАВКИ/ВІДМАЛЬОВКИ
+      // Функція відмальовування карток з урахуванням локального пошуку
+      function renderDeals(dealsToRender) {
+        const list = document.getElementById("deals-list");
+        list.innerHTML = "";
+        
+        document.getElementById("results-count").innerText = `${dealsToRender.length}`;
+
+        if (dealsToRender.length === 0) {
+          list.innerHTML = '<div class="text-center text-slate-500 mt-12 py-10 bg-slate-800/50 rounded-2xl border border-slate-700/50">За цими параметрами нічого не знайдено 😔</div>';
+          return;
+        }
+
+        dealsToRender.forEach((deal, index) => {
+          let shopName = "Магазин";
+          if (deal.url) {
+            const urlLower = deal.url.toLowerCase();
+            if (urlLower.includes("rozetka")) shopName = "Rozetka";
+            else if (urlLower.includes("atbmarket") || urlLower.includes("atb.ua")) shopName = "АТБ";
+            else if (urlLower.includes("silpo")) shopName = "Сільпо";
+            else if (urlLower.includes("maudau")) shopName = "MAUDAU";
+            else if (urlLower.includes("novus")) shopName = "Novus";
+            else if (urlLower.includes("auchan")) shopName = "Ашан";
+          }
+          
+          if (shopName === "Магазин" && deal.id) {
+            if (String(deal.id).startsWith("rozetka")) shopName = "Rozetka";
+            else if (String(deal.id).startsWith("atb")) shopName = "АТБ";
+            else if (String(deal.id).startsWith("silpo")) shopName = "Сільпо";
+          }
+
+          const imgHtml = deal.image_url ? `<img src="${deal.image_url}" class="w-24 h-24 object-contain rounded-xl bg-white p-2 shrink-0">` : `<div class="w-24 h-24 bg-slate-700 flex items-center justify-center rounded-xl text-2xl shrink-0">📸</div>`;
+          
+          const card = document.createElement("div");
+          card.style.animationDelay = `${index * 0.03}s`;
+          card.className = "deal-card bg-slate-800 rounded-2xl p-3 flex gap-4 border border-slate-700 shadow-lg cursor-pointer active:scale-[0.98] transition-transform overflow-hidden w-full box-border";
+          
+          card.innerHTML = `
+              ${imgHtml}
+              <div class="flex-1 min-w-0 flex flex-col justify-between py-1 border-l border-slate-700/50 pl-4">
+                  <div>
+                      <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1">🏪 ${shopName}</div>
+                      <div class="font-medium text-sm leading-tight text-white mb-2 line-clamp-2 break-words whitespace-normal">${deal.title}</div>
+                  </div>
+                  <div class="flex items-end justify-between mt-1">
+                      <div class="min-w-0">
+                          <div class="line-through text-slate-500 text-[11px] font-medium truncate">${deal.old_price} ₴</div>
+                          <div class="text-xl font-black text-white leading-none tracking-tight truncate">${deal.price} ₴</div>
+                      </div>
+                      <span class="bg-red-500 text-white text-xs px-2.5 py-1 rounded-lg font-bold shadow-md shadow-red-500/20 shrink-0 ml-2">-${deal.discount_percent}%</span>
+                  </div>
+              </div>
+          `;
+          card.addEventListener('click', () => {
+            if (tg && tg.openLink && deal.url) tg.openLink(deal.url);
+            else if (deal.url) window.open(deal.url, '_blank');
+          });
+          list.appendChild(card);
+        });
+      }
+
+      // Головна подія кліку на кнопку "Відкрити акції"
       document.getElementById("submit-btn").addEventListener("click", () => {
         const filtered = getFilteredDeals();
 
         if (selectedMode === "once") {
           document.getElementById("filter-screen").classList.add("hidden");
           document.getElementById("results-screen").classList.remove("hidden");
-          document.getElementById("results-count").innerText = `${filtered.length} товарів`;
+          document.getElementById("search-input.value").value = ""; // Очищаємо поле пошуку при вході
           window.scrollTo(0, 0);
 
-          const list = document.getElementById("deals-list");
-          list.innerHTML = "";
-          
-          if (filtered.length === 0) {
-            list.innerHTML = '<div class="text-center text-slate-500 mt-12 py-10 bg-slate-800/50 rounded-2xl border border-slate-700/50">За цими параметрами нічого не знайдено 😔</div>';
-            return;
-          }
-
           filtered.sort((a, b) => b.discount_percent - a.discount_percent);
+          
+          // Зберігаємо глобально відфільтровані товари для роботи пошуку
+          window.currentFilteredDeals = filtered;
+          renderDeals(filtered);
 
-          filtered.forEach((deal, index) => {
-            let shopName = "Магазин";
-            if (deal.url) {
-              const urlLower = deal.url.toLowerCase();
-              if (urlLower.includes("rozetka")) shopName = "Rozetka";
-              else if (urlLower.includes("atbmarket") || urlLower.includes("atb.ua")) shopName = "АТБ";
-              else if (urlLower.includes("silpo")) shopName = "Сільпо";
-              else if (urlLower.includes("maudau")) shopName = "MAUDAU";
-              else if (urlLower.includes("novus")) shopName = "Novus";
-              else if (urlLower.includes("auchan")) shopName = "Ашан";
-            }
-            
-            if (shopName === "Магазин" && deal.id) {
-              if (String(deal.id).startsWith("rozetka")) shopName = "Rozetka";
-              else if (String(deal.id).startsWith("atb")) shopName = "АТБ";
-              else if (String(deal.id).startsWith("silpo")) shopName = "Сільпо";
-            }
-
-            const imgHtml = deal.image_url ? `<img src="${deal.image_url}" class="w-24 h-24 object-contain rounded-xl bg-white p-2 shrink-0">` : `<div class="w-24 h-24 bg-slate-700 flex items-center justify-center rounded-xl text-2xl shrink-0">📸</div>`;
-            
-            const card = document.createElement("div");
-            card.style.animationDelay = `${index * 0.03}s`;
-            // overflow-hidden, w-full та box-border запобігають розширенню картки
-            card.className = "deal-card bg-slate-800 rounded-2xl p-3 flex gap-4 border border-slate-700 shadow-lg cursor-pointer active:scale-[0.98] transition-transform overflow-hidden w-full box-border";
-            
-            // min-w-0 дозволяє тексту зменшуватися. Повернуто deal.price замість deal.new_price.
-            card.innerHTML = `
-                ${imgHtml}
-                <div class="flex-1 min-w-0 flex flex-col justify-between py-1 border-l border-slate-700/50 pl-4">
-                    <div>
-                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1">🏪 ${shopName}</div>
-                        <div class="font-medium text-sm leading-tight text-white mb-2 line-clamp-2 break-words whitespace-normal">${deal.title}</div>
-                    </div>
-                    <div class="flex items-end justify-between mt-1">
-                        <div class="min-w-0">
-                            <div class="line-through text-slate-500 text-[11px] font-medium truncate">${deal.old_price} ₴</div>
-                            <div class="text-xl font-black text-white leading-none tracking-tight truncate">${deal.price} ₴</div>
-                        </div>
-                        <span class="bg-red-500 text-white text-xs px-2.5 py-1 rounded-lg font-bold shadow-md shadow-red-500/20 shrink-0 ml-2">-${deal.discount_percent}%</span>
-                    </div>
-                </div>
-            `;
-            card.addEventListener('click', () => {
-              if (tg && tg.openLink && deal.url) tg.openLink(deal.url);
-              else if (deal.url) window.open(deal.url, '_blank');
-            });
-            list.appendChild(card);
-          });
         } else {
           const payload = `sub_${selectedShop}_${selectedCats.join("+")}_${parseInt(discountInput.value, 10)}`;
           const botUrl = `https://t.me/alko_hunter_bot?start=${payload}`;
@@ -316,6 +326,22 @@
               window.open(botUrl, '_blank');
           }
         }
+      });
+
+      // Слухач подій для миттєвого пошуку по введеному тексту
+      document.getElementById("search-input").addEventListener("input", (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        const baseDeals = window.currentFilteredDeals || [];
+
+        if (!query) {
+          renderDeals(baseDeals);
+          return;
+        }
+
+        const searchedDeals = baseDeals.filter(deal => 
+          deal.title.toLowerCase().includes(query)
+        );
+        renderDeals(searchedDeals);
       });
     </script>
   </body>
