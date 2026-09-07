@@ -94,11 +94,10 @@
 
     <!-- ЕКРАН 2: Результати (генеруються локально) -->
     <div id="results-screen" class="hidden p-4 pb-6 text-sm w-full max-w-full box-border">
-      <!-- Верхня панель з кнопкою назад, рядком пошуку та лічильником -->
       <div class="flex items-center justify-between mb-4 sticky top-0 bg-slate-900/90 py-2 backdrop-blur-sm z-10 gap-2">
         <button id="back-btn" class="bg-slate-800 text-white px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 transition active:bg-slate-700 shrink-0">🔙 Назад</button>
         
-        <!-- НОВЕ ПОЛЕ ПОШУКУ ПО ЗНАЙДЕНИХ ТОВАРАХ -->
+        <!-- Поле пошуку -->
         <input type="text" id="search-input" placeholder="🔍 Пошук по назві..." class="w-full bg-slate-800 text-white px-3 py-2 rounded-xl text-xs border border-slate-700 outline-none focus:border-blue-500 transition" />
         
         <span id="results-count" class="text-xs font-bold text-amber-400 bg-amber-400/10 px-3 py-2 rounded-lg border border-amber-400/20 shrink-0">0</span>
@@ -180,7 +179,6 @@
         }
       }
 
-      // Інтерфейсні обробники магазинів і категорій
       document.querySelectorAll(".shop-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".shop-btn").forEach(b => { b.classList.remove("chip-active"); b.classList.add("bg-slate-800/80"); });
@@ -239,7 +237,6 @@
         window.scrollTo(0, 0);
       });
 
-      // Функція відмальовування карток з урахуванням локального пошуку
       function renderDeals(dealsToRender) {
         const list = document.getElementById("deals-list");
         list.innerHTML = "";
@@ -299,19 +296,21 @@
         });
       }
 
-      // Головна подія кліку на кнопку "Відкрити акції"
       document.getElementById("submit-btn").addEventListener("click", () => {
         const filtered = getFilteredDeals();
 
         if (selectedMode === "once") {
           document.getElementById("filter-screen").classList.add("hidden");
           document.getElementById("results-screen").classList.remove("hidden");
-          document.getElementById("search-input.value").value = ""; // Очищаємо поле пошуку при вході
+          
+          // Виправлено: очищаємо значення поля пошуку без помилок
+          const searchInput = document.getElementById("search-input");
+          if (searchInput) searchInput.value = ""; 
+
           window.scrollTo(0, 0);
 
           filtered.sort((a, b) => b.discount_percent - a.discount_percent);
           
-          // Зберігаємо глобально відфільтровані товари для роботи пошуку
           window.currentFilteredDeals = filtered;
           renderDeals(filtered);
 
@@ -328,7 +327,6 @@
         }
       });
 
-      // Слухач подій для миттєвого пошуку по введеному тексту
       document.getElementById("search-input").addEventListener("input", (e) => {
         const query = e.target.value.toLowerCase().trim();
         const baseDeals = window.currentFilteredDeals || [];
