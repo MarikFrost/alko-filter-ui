@@ -27,10 +27,11 @@
       }
     </style>
   </head>
-  <body class="select-none">
+  <!-- overflow-x-hidden забороняє додатку прокручуватися вправо-вліво, якщо щось вилізе -->
+  <body class="select-none overflow-x-hidden">
     
     <!-- ЕКРАН 1: Фільтри -->
-    <div id="filter-screen" class="p-4 pb-24 text-sm">
+    <div id="filter-screen" class="p-4 pb-24 text-sm w-full max-w-full box-border">
       <div class="mb-4 text-center">
         <h1 class="text-lg font-bold">🎯 Персональний фільтр</h1>
         <p class="text-xs text-slate-400 mt-1">Оберіть товари, які вас цікавлять</p>
@@ -93,7 +94,7 @@
     </div>
 
     <!-- ЕКРАН 2: Результати (генеруються локально) -->
-    <div id="results-screen" class="hidden p-4 pb-6 text-sm">
+    <div id="results-screen" class="hidden p-4 pb-6 text-sm w-full max-w-full box-border">
       <div class="flex items-center justify-between mb-4 sticky top-0 bg-slate-900/90 py-2 backdrop-blur-sm z-10">
         <button id="back-btn" class="bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 transition active:bg-slate-700">🔙 До фільтрів</button>
         <span id="results-count" class="text-xs font-bold text-amber-400 bg-amber-400/10 px-3 py-1.5 rounded-lg border border-amber-400/20">0 товарів</span>
@@ -115,7 +116,6 @@
       let selectedCats = ["all"];
       let selectedMode = "once";
 
-      // Словник для пошуку за назвою на фронтенді
       const CATEGORY_KEYWORDS = {
         whiskey: ["віскі", "бурбон", "whiskey", "bourbon", "джек", "jack", "jameson"],
         wine: ["вино", "ігристе", "шампанське", "wine", "просекко", "prosecco", "cava"],
@@ -149,12 +149,10 @@
         const minDisc = parseInt(document.getElementById("min-discount").value, 10);
 
         return allDeals.filter(deal => {
-          // Фільтр знижки
           if (deal.discount_percent < minDisc) return false;
-          // Фільтр магазину
           if (selectedShop === "Rozetka" && !deal.id.startsWith("rozetka")) return false;
           if (selectedShop === "ATB" && !deal.id.startsWith("atb")) return false;
-          // Фільтр категорій
+          
           if (!selectedCats.includes("all")) {
             const titleLow = deal.title.toLowerCase();
             const matched = selectedCats.some(cat => {
@@ -180,7 +178,6 @@
       }
 
       // 3. ІНТЕРФЕЙСНІ ОБРОБНИКИ
-      // Магазини
       document.querySelectorAll(".shop-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".shop-btn").forEach(b => { b.classList.remove("chip-active"); b.classList.add("bg-slate-800/80"); });
@@ -190,7 +187,6 @@
         });
       });
 
-      // Категорії
       document.querySelectorAll(".cat-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const cat = btn.dataset.cat;
@@ -219,14 +215,12 @@
         });
       });
 
-      // Знижка
       const discountInput = document.getElementById("min-discount");
       discountInput.addEventListener("input", (e) => {
         document.getElementById("discount-val").innerText = `від ${e.target.value}%`;
         updateButtonText();
       });
 
-      // Режим
       document.querySelectorAll(".mode-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".mode-btn").forEach(b => { b.classList.remove("chip-active"); b.classList.add("bg-slate-800/80"); });
@@ -247,7 +241,6 @@
         const filtered = getFilteredDeals();
 
         if (selectedMode === "once") {
-          // Відмальовуємо локально
           document.getElementById("filter-screen").classList.add("hidden");
           document.getElementById("results-screen").classList.remove("hidden");
           document.getElementById("results-count").innerText = `${filtered.length} товарів`;
@@ -275,30 +268,32 @@
               else if (urlLower.includes("auchan")) shopName = "Ашан";
             }
             
-            // Запасна перевірка за префіксом ID із бази
             if (shopName === "Магазин" && deal.id) {
               if (String(deal.id).startsWith("rozetka")) shopName = "Rozetka";
               else if (String(deal.id).startsWith("atb")) shopName = "АТБ";
             }
 
-            const imgHtml = deal.image_url ? `<img src="${deal.image_url}" class="w-24 h-24 object-contain rounded-xl bg-white p-2">` : `<div class="w-24 h-24 bg-slate-700 flex items-center justify-center rounded-xl text-2xl">📸</div>`;
+            const imgHtml = deal.image_url ? `<img src="${deal.image_url}" class="w-24 h-24 object-contain rounded-xl bg-white p-2 shrink-0">` : `<div class="w-24 h-24 bg-slate-700 flex items-center justify-center rounded-xl text-2xl shrink-0">📸</div>`;
             
             const card = document.createElement("div");
             card.style.animationDelay = `${index * 0.03}s`;
-            card.className = "deal-card bg-slate-800 rounded-2xl p-3 flex gap-4 border border-slate-700 shadow-lg cursor-pointer active:scale-[0.98] transition-transform";
+            // overflow-hidden, w-full та box-border запобігають розширенню картки
+            card.className = "deal-card bg-slate-800 rounded-2xl p-3 flex gap-4 border border-slate-700 shadow-lg cursor-pointer active:scale-[0.98] transition-transform overflow-hidden w-full box-border";
+            
+            // min-w-0 дозволяє тексту зменшуватися. Повернуто deal.price замість deal.new_price.
             card.innerHTML = `
                 ${imgHtml}
-                <div class="flex-1 flex flex-col justify-between py-1 border-l border-slate-700/50 pl-4">
+                <div class="flex-1 min-w-0 flex flex-col justify-between py-1 border-l border-slate-700/50 pl-4">
                     <div>
                         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1">🏪 ${shopName}</div>
-                        <div class="font-medium text-sm leading-tight text-white mb-2 line-clamp-2">${deal.title}</div>
+                        <div class="font-medium text-sm leading-tight text-white mb-2 line-clamp-2 break-words whitespace-normal">${deal.title}</div>
                     </div>
-                    <div class="flex items-end justify-between">
-                        <div>
-                            <div class="line-through text-slate-500 text-[11px] font-medium">${deal.old_price} ₴</div>
-                            <div class="text-xl font-black text-white leading-none tracking-tight">${deal.price} ₴</div>
+                    <div class="flex items-end justify-between mt-1">
+                        <div class="min-w-0">
+                            <div class="line-through text-slate-500 text-[11px] font-medium truncate">${deal.old_price} ₴</div>
+                            <div class="text-xl font-black text-white leading-none tracking-tight truncate">${deal.price} ₴</div>
                         </div>
-                        <span class="bg-red-500 text-white text-xs px-2.5 py-1 rounded-lg font-bold shadow-md shadow-red-500/20">-${deal.discount_percent}%</span>
+                        <span class="bg-red-500 text-white text-xs px-2.5 py-1 rounded-lg font-bold shadow-md shadow-red-500/20 shrink-0 ml-2">-${deal.discount_percent}%</span>
                     </div>
                 </div>
             `;
@@ -309,7 +304,6 @@
             list.appendChild(card);
           });
         } else {
-          // Режим Підписки - перенаправлення на бота через deep-link
           const payload = `sub_${selectedShop}_${selectedCats.join("+")}_${parseInt(discountInput.value, 10)}`;
           const botUrl = `https://t.me/alko_hunter_bot?start=${payload}`;
 
