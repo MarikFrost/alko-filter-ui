@@ -236,7 +236,15 @@
         document.getElementById("filter-screen").classList.remove("hidden");
         window.scrollTo(0, 0);
       });
-
+      function escapeHtml(str) {
+        if (!str) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
       function renderDeals(dealsToRender) {
         const list = document.getElementById("deals-list");
         list.innerHTML = "";
@@ -266,7 +274,15 @@
             else if (String(deal.id).startsWith("silpo")) shopName = "Сільпо";
           }
 
-          const imgHtml = deal.image_url ? `<img src="${deal.image_url}" class="w-24 h-24 object-contain rounded-xl bg-white p-2 shrink-0">` : `<div class="w-24 h-24 bg-slate-700 flex items-center justify-center rounded-xl text-2xl shrink-0">📸</div>`;
+          const safeImageUrl = escapeHtml(deal.image_url);
+          const safeTitle = escapeHtml(deal.title);
+          const safeOldPrice = escapeHtml(deal.old_price);
+          const safePrice = escapeHtml(deal.price);
+          const safeDiscount = escapeHtml(deal.discount_percent);
+
+          const imgHtml = safeImageUrl
+            ? `<img src="${safeImageUrl}" class="w-24 h-24 object-contain rounded-xl bg-white p-2 shrink-0">`
+            : `<div class="w-24 h-24 bg-slate-700 flex items-center justify-center rounded-xl text-2xl shrink-0">📸</div>`;
           
           const card = document.createElement("div");
           card.style.animationDelay = `${index * 0.03}s`;
@@ -277,14 +293,14 @@
               <div class="flex-1 min-w-0 flex flex-col justify-between py-1 border-l border-slate-700/50 pl-4">
                   <div>
                       <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1">🏪 ${shopName}</div>
-                      <div class="font-medium text-sm leading-tight text-white mb-2 line-clamp-2 break-words whitespace-normal">${deal.title}</div>
+                      <div class="font-medium text-sm leading-tight text-white mb-2 line-clamp-2 break-words whitespace-normal">${safeTitle}</div>
                   </div>
                   <div class="flex items-end justify-between mt-1">
                       <div class="min-w-0">
-                          <div class="line-through text-slate-500 text-[11px] font-medium truncate">${deal.old_price} ₴</div>
-                          <div class="text-xl font-black text-white leading-none tracking-tight truncate">${deal.price} ₴</div>
+                          <div class="line-through text-slate-500 text-[11px] font-medium truncate">${safeOldPrice} ₴</div>
+                          <div class="text-xl font-black text-white leading-none tracking-tight truncate">${safePrice} ₴</div>
                       </div>
-                      <span class="bg-red-500 text-white text-xs px-2.5 py-1 rounded-lg font-bold shadow-md shadow-red-500/20 shrink-0 ml-2">-${deal.discount_percent}%</span>
+                      <span class="bg-red-500 text-white text-xs px-2.5 py-1 rounded-lg font-bold shadow-md shadow-red-500/20 shrink-0 ml-2">-${safeDiscount}%</span>
                   </div>
               </div>
           `;
