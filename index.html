@@ -119,19 +119,19 @@
       let selectedMode = "once";
 
       const CATEGORY_KEYWORDS = {
-        whiskey: ["віскі", "бурбон", "whiskey", "bourbon", "джек", "jack", "jameson"],
-        wine: ["вино", "ігристе", "шампанське", "wine", "просекко", "prosecco", "cava"],
-        vodka: ["горілка", "vodka", "absolut", "finlandia", "nemiroff", "хлібний"],
-        rum: ["ром", "rum", "bacardi", "morgan", "oakheart", "havana", "капітан"],
-        brandy: ["коньяк", "бренді", "brandy", "cognac", "арарат", "закарпатський", "shabo", "хеннессі"],
-        gin: ["джин", "gin", "beefeater", "gordon", "bombay", "tanqueray"],
-        beer: ["пиво", "сидр", "beer", "cider", "світле", "темне", "нефільтроване", "hike", "оболонь"],
-        liqueur: ["лікер", "апероль", "liqueur", "aperol", "baileys", "jagermeister", "cointreau"],
-        tequila: ["текіла", "мескаль", "tequila", "mezcal", "olmeca", "jose cuervo", "espolon"],
-        vermouth: ["вермут", "мартіні", "vermouth", "martini", "cinzano", "marengo"],
-        tincture: ["настоянка", "бальзам", "becherovka", "campari", "зубрівка", "ризький"],
-        low_alcohol: ["слабоалкогольний", "напій", "garage", "revo", "shake"]
-      };
+        "whiskey": ["віскі", "whisky", "whiskey", "bourbon", "скотч", "бурбон", "джек", "jack", "jameson", "ballantine"],
+        "wine": ["вино", "wine", "шампанське", "просекко", "prosecco", "брют", "cava", "ігристе", "asti", "champagne"],
+        "vodka": ["горілка", "водка", "vodka", "абсолют", "absolut", "finlandia", "nemiroff", "хлібний"],
+        "rum": ["ром", "rum", "bacardi", "morgan", "oakheart", "havana", "капітан", "captain"],
+        "brandy": ["коньяк", "cognac", "бренді", "brandy", "shabo", "армянськ", "арарат", "закарпатський", "хеннессі", "hennessy"],
+        "gin": ["джин", "gin", "bombay", "beefeater", "gordon", "tanqueray"],
+        "beer": ["пиво", "beer", "сидр", "cider", "ель", "ale", "лагер", "stout", "чернігівське", "світле", "темне", "нефільтроване", "hike", "оболонь"],
+        "liqueur": ["лікер", "liqueur", "jagermeister", "єгермейстер", "baileys", "бейліс", "aperol", "апероль", "campari", "самбука", "cointreau"],
+        "tequila": ["текіла", "tequila", "мескаль", "mezcal", "olmeca", "sierra", "jose cuervo", "espolon"],
+        "vermouth": ["вермут", "vermouth", "martini", "мартіні", "cinzano", "marengo"],
+        "low_alcohol": ["shake", "garage", "revo", "лонгелон", "напій зброджений", "слабоалкогол"],
+        "tincture": ["настоянка", "бальзам", "зубрівка", "наливка", "шнапс", "becherovka", "ризький"],
+    }
 
       async function loadDeals() {
         try {
